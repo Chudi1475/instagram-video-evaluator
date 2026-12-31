@@ -3,6 +3,16 @@ import subprocess
 from pathlib import Path
 
 
+def has_audio_stream(video_path: Path) -> bool:
+    """True if the file has at least one audio stream (silent screen recordings don't)."""
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+         "stream=index", "-of", "csv=p=0", str(video_path)],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    return bool(out.strip())
+
+
 def extract_audio(video_path: Path, work_dir: Path) -> Path:
     out_path = work_dir / "audio.wav"
     cmd = [
