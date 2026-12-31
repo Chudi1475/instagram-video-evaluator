@@ -64,11 +64,16 @@ def run(source, cookies_browser, eval_prompt, system_prompt):
         print(f"[1/5] Downloading {source} ...")
         video_path = download.download_video(source, work, cookies_browser)
 
-    print("[2/5] Extracting audio ...")
-    audio_path = audio.extract_audio(video_path, work)
+    if audio.has_audio_stream(video_path):
+        print("[2/5] Extracting audio ...")
+        audio_path = audio.extract_audio(video_path, work)
 
-    print(f"[3/5] Transcribing ({config.TRANSCRIBE_BACKEND}) ...")
-    segments = transcribe.transcribe(audio_path)
+        print(f"[3/5] Transcribing ({config.TRANSCRIBE_BACKEND}) ...")
+        segments = transcribe.transcribe(audio_path)
+    else:
+        # e.g. a silent screen recording: evaluate from the on-screen frames only
+        print("[2/5] No audio track; skipping audio + transcription.")
+        segments = []
     print(f"      {len(segments)} transcript segments.")
 
     print("[4/5] Sampling + de-duplicating frames ...")
